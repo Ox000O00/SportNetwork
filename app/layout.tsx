@@ -1,44 +1,46 @@
-import { ThemeProvider } from "@/components/theme-provider";
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
+import { AuthBootstrap } from '@/components/shared/auth-bootstrap'
+import { ThemeProvider } from '@/components/theme-provider'
+import { Toaster } from '@/components/ui/sonner'
+import type { Metadata } from 'next'
+import { Geist } from 'next/font/google'
+import './globals.css'
 
 const geistSans = Geist({
-    variable: "--font-geist-sans",
-    subsets: ["latin", "cyrillic"],
-});
-
-const geistMono = Geist_Mono({
-    variable: "--font-geist-mono",
-    subsets: ["latin", "cyrillic"],
-});
+	variable: '--font-geist-sans',
+	subsets: ['latin', 'cyrillic']
+})
 
 export const metadata: Metadata = {
-    title: "Sport Network",
-    description: "Платформа для спортсменов",
-};
+	title: 'Sport Network',
+	description: 'Платформа для спортсменов'
+}
 
 export default function RootLayout({
-    children,
+	children
 }: Readonly<{
-    children: React.ReactNode;
+	children: React.ReactNode
 }>) {
-    return (
-        <html lang="ru" suppressHydrationWarning>
-            <body
-                className={`${geistSans.className} min-h-screen bg-background font-sans antialiased`}
-            >
-                <ThemeProvider
-                    attribute="class"
-                    defaultTheme="system"
-                    enableSystem
-                    disableTransitionOnChange
-                >
-                    <div className="relative flex min-h-screen flex-col">
-                        <main className="flex-1">{children}</main>
-                    </div>
-                </ThemeProvider>
-            </body>
-        </html>
-    );
+	return (
+		<html
+			lang="ru"
+			suppressHydrationWarning
+		>
+			<body
+				className={`${geistSans.className} min-h-screen bg-background font-sans antialiased`}
+			>
+				<ThemeProvider
+					attribute="class"
+					defaultTheme="system"
+					enableSystem
+					disableTransitionOnChange
+				>
+					<AuthBootstrap />
+					<div className="relative flex min-h-screen flex-col">
+						<main className="flex-1">{children}</main>
+					</div>
+					<Toaster richColors />
+				</ThemeProvider>
+			</body>
+		</html>
+	)
 }

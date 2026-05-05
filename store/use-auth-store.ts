@@ -1,20 +1,28 @@
-import { User } from "@/types/user";
-import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import type { User } from '@/types/user'
+import { create } from 'zustand'
+import { createJSONStorage, persist } from 'zustand/middleware'
 
-interface AuthState {
-    user: User | null;
-    setAuth: (user: User | null) => void;
-    logout: () => void;
+type AuthState = {
+	user: User | null
+	isBootstrapping: boolean
+	setUser: (user: User | null) => void
+	clearUser: () => void
+	setBootstrapping: (value: boolean) => void
 }
 
 export const useAuthStore = create<AuthState>()(
-    persist(
-        (set) => ({
-            user: null,
-            setAuth: (user) => set({ user }),
-            logout: () => set({ user: null }),
-        }),
-        { name: "auth-storage" },
-    ),
-);
+	persist(
+		set => ({
+			user: null,
+			isBootstrapping: true,
+			setUser: user => set({ user }),
+			clearUser: () => set({ user: null }),
+			setBootstrapping: value => set({ isBootstrapping: value })
+		}),
+		{
+			name: 'auth-storage',
+			storage: createJSONStorage(() => localStorage),
+			partialize: state => ({ user: state.user })
+		}
+	)
+)
