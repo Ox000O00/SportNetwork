@@ -15,6 +15,7 @@ import {
     Trophy,
     Users,
 } from "lucide-react";
+import Link from "next/link";
 
 export default function LandingPage() {
     return (
@@ -40,17 +41,19 @@ export default function LandingPage() {
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4">
                     <Button
+                        asChild
                         size="lg"
                         className="rounded-full px-8 font-semibold"
                     >
-                        Найти игру
+                        <Link href="/signin">Войти в платформу</Link>
                     </Button>
                     <Button
+                        asChild
                         size="lg"
                         variant="outline"
                         className="rounded-full px-8 font-semibold"
                     >
-                        Создать мероприятие
+                        <Link href="/signup">Создать аккаунт</Link>
                     </Button>
                 </div>
 

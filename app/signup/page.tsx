@@ -1,9 +1,8 @@
-"use client";
+'use client'
 
-import { registerUser } from "@/app/actions/auth";
-import { registerSchema } from "@/lib/validations/auth";
-import { useAuthStore } from "@/store/use-auth-store";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { signUp } from '@/lib/auth-api'
+import { registerSchema, type RegisterValues } from '@/lib/validations/auth'
+import { zodResolver } from '@hookform/resolvers/zod'
 import {
     ArrowRight,
     Cake,
@@ -12,15 +11,14 @@ import {
     Mail,
     User,
     VenusAndMars,
-} from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
-import { toast } from "sonner";
-import * as z from "zod";
+} from 'lucide-react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useState } from 'react'
+import { Controller, useForm } from 'react-hook-form'
+import { toast } from 'sonner'
 
-import { Button } from "@/components/ui/button";
+import { Button } from '@/components/ui/button'
 import {
     Card,
     CardContent,
@@ -28,35 +26,32 @@ import {
     CardFooter,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card";
+} from '@/components/ui/card'
 import {
     Dialog,
     DialogContent,
     DialogDescription,
     DialogHeader,
     DialogTitle,
-} from "@/components/ui/dialog";
+} from '@/components/ui/dialog'
 import {
     Field,
     FieldError,
     FieldGroup,
     FieldLabel,
-} from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+} from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
 import {
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
     SelectValue,
-} from "@/components/ui/select";
-
-type RegisterValues = z.infer<typeof registerSchema>;
+} from '@/components/ui/select'
 
 export default function RegisterPage() {
-    const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
-    const setAuth = useAuthStore((state) => state.setAuth);
-    const router = useRouter();
+    const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false)
+    const router = useRouter()
 
     const form = useForm<RegisterValues>({
         resolver: zodResolver(registerSchema),
@@ -68,31 +63,29 @@ export default function RegisterPage() {
             gender: undefined,
             birthDate: "",
         },
-    });
+    })
 
     async function onSubmit(data: RegisterValues) {
-        const res = await registerUser(data);
+        try {
+            await signUp(data)
+            setIsVerifyModalOpen(true)
+        } catch (error) {
+            const message =
+                error instanceof Error ? error.message : 'Сервер регистрации недоступен'
 
-        if (res?.error) {
-            const msg = res.error;
-            console.log("Устанавливаю ошибку в форму:", msg);
-
-            if (msg.toLowerCase().includes("username")) {
+            if (message.toLowerCase().includes('username')) {
                 form.setError("username", {
                     type: "manual",
-                    message: msg,
+                    message,
                 });
-            } else if (msg.toLowerCase().includes("email")) {
+            } else if (message.toLowerCase().includes('email')) {
                 form.setError("email", {
                     type: "manual",
-                    message: msg,
+                    message,
                 });
             } else {
-                toast.error("Ошибка регистрации", { description: msg });
+                toast.error('Ошибка регистрации', { description: message })
             }
-        } else {
-            setIsVerifyModalOpen(true);
-            if (res.user) setAuth(res.user);
         }
     }
 
